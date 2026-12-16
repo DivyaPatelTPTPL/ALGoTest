@@ -1,7 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/AL-Go-Actions/v10.1/.Modules/settings.schema.json",
-  "country": "us",
-  "appFolders": [],
-  "testFolders": [],
-  "bcptTestFolders": []
+  "country": "in",
+  "appFolders": [
+    "MyCustomExtension"
+  ],
+  "testFolders": [
+    "MyCustomExtension.Test"
+  ],
+  "bcptTestFolders": [],
+  "enableCodeCop": true,
+  "enableUICop": true
 }
