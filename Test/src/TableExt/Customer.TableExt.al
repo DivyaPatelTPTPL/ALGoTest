@@ -7,7 +7,7 @@ tableextension 50400 "Customer Ext" extends Customer
             Caption = 'Name 3';
             DataClassification = CustomerContent;
             FieldClass = FlowField;
-            CalcFormula = lookup(Customer."Name" where("No." = field("Customer No.")));
+            CalcFormula = lookup(Customer."Name" where("No." = field("No.")));
         }
     }
 }
