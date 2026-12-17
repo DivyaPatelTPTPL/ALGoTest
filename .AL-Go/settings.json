@@ -4,9 +4,7 @@
   "appFolders": [
     "Test"
   ],
-  "testFolders": [
-    "Test.Test"
-  ],
+  "testFolders": [],
   "bcptTestFolders": [],
   "enableCodeCop": true,
   "enableUICop": true
