@@ -1,0 +1,82 @@
+name: Deliver Build to Email
+
+on:
+  workflow_run:
+    workflows: ["CI/CD"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  send-email:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read email settings JSON
+        id: config
+        shell: bash
+        run: |
+          CONFIG_FILE=".github/email-delivery-settings.json"
+          if [ ! -f "$CONFIG_FILE" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "enabled=$(jq -r '.enabled // false' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "to=$(jq -r '.recipients | join(",")' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "cc=$(jq -r '(.cc // []) | join(",")' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "subjectPrefix=$(jq -r '.subjectPrefix // "[BC Build]"' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "attachAppZip=$(jq -r '.attachAppZip // false' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "zipFileName=$(jq -r '.zipFileName // "AL-Build-Apps.zip"' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "includeTestApps=$(jq -r '.includeTestApps // false' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+          echo "bodyNote=$(jq -r '.bodyNote // ""' "$CONFIG_FILE")" >> "$GITHUB_OUTPUT"
+
+      - name: Download built app artifact
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.workflow_run.id || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ./artifacts
+
+      - name: Zip app files
+        if: steps.config.outputs.enabled == 'true' && steps.config.outputs.attachAppZip == 'true'
+        shell: bash
+        run: |
+          cd ./artifacts
+          if [ "${{ steps.config.outputs.includeTestApps }}" = "true" ]; then
+            find . -name "*.app" -print | zip -@ "../${{ steps.config.outputs.zipFileName }}"
+          else
+            find . -name "*.app" ! -iname "*test*" -print | zip -@ "../${{ steps.config.outputs.zipFileName }}"
+          fi
+          ls -lh "../${{ steps.config.outputs.zipFileName }}"
+
+      - name: Send email notification
+        if: steps.config.outputs.enabled == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "${{ steps.config.outputs.subjectPrefix }} ${{ github.repository }} (${{ github.event.workflow_run.head_branch || github.ref_name }})"
+          to: ${{ steps.config.outputs.to }}
+          cc: ${{ steps.config.outputs.cc }}
+          from: "AL-Go CI/CD <${{ secrets.SMTP_USERNAME }}>"
+          body: |
+            A new Business Central build completed successfully.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+            Workflow Run: https://github.com/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id || github.run_id }}
+
+            ${{ steps.config.outputs.bodyNote }}
+          attachments: ${{ steps.config.outputs.attachAppZip == 'true' && steps.config.outputs.zipFileName || '' }}
