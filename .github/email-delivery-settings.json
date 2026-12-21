@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "recipients": [
+    "dvp060723@gmail.com"
+  ],
+  "cc": [
+    "testingabgfm@gmail.com"
+  ],
+  "subjectPrefix": "[BC Build Ready]",
+  "attachAppZip": true,
+  "zipFileName": "AL-Build-Apps.zip",
+  "includeTestApps": false,
+  "bodyNote": "Please deploy this build to the QA sandbox for testing."
+}
