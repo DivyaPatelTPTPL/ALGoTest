@@ -51,12 +51,33 @@ jobs:
         if: steps.config.outputs.enabled == 'true' && steps.config.outputs.attachAppZip == 'true'
         shell: bash
         run: |
+          echo "=== Files inside ./artifacts ==="
+          find ./artifacts -type f
+
           cd ./artifacts
+
           if [ "${{ steps.config.outputs.includeTestApps }}" = "true" ]; then
-            find . -name "*.app" -print | zip -@ "../${{ steps.config.outputs.zipFileName }}"
+            FILES=$(find . -type f -name "*.app")
           else
-            find . -name "*.app" ! -iname "*test*" -print | zip -@ "../${{ steps.config.outputs.zipFileName }}"
+            # Match only on the artifact/app filename and skip TestApps folders
+            FILES=$(find . -type f -name "*.app" ! -path "*TestApps*" ! -iname "*TestApp*")
           fi
+
+          if [ -z "$FILES" ]; then
+            echo "No .app files found. Checking for pre-zipped app artifacts..."
+            ZIP_FILES=$(find . -type f -name "*.zip" ! -path "*TestApps*")
+            if [ -n "$ZIP_FILES" ]; then
+              FIRST_ZIP=$(echo "$ZIP_FILES" | head -n 1)
+              cp "$FIRST_ZIP" "../${{ steps.config.outputs.zipFileName }}"
+              echo "Copied existing zip: $FIRST_ZIP"
+            else
+              echo "Error: No .app or .zip files found in ./artifacts."
+              exit 1
+            fi
+          else
+            echo "$FILES" | zip -@ "../${{ steps.config.outputs.zipFileName }}"
+          fi
+
           ls -lh "../${{ steps.config.outputs.zipFileName }}"
 
       - name: Send email notification
