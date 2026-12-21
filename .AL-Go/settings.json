@@ -7,5 +7,7 @@
   "testFolders": [],
   "bcptTestFolders": [],
   "enableCodeCop": true,
-  "enableUICop": true
+  "enableUICop": true,
+  "generateDocumentation": true,
+"docUrl": "https://DivyaPatelTPTPL.github.io/ALGoTest/"
 }
