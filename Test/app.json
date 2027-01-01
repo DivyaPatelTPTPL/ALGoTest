@@ -10,7 +10,14 @@
   "help": "",
   "url": "",
   "logo": "",
-  "dependencies": [],
+  "dependencies": [
+    {
+      "id": "46e344c1-92d3-4521-b1d9-0922ac2b31b0",
+      "name": "CopyDocumentFunction",
+      "publisher": "Default Publisher",
+      "version": "1.0.0.0"
+    }
+  ],
   "screenshots": [],
   "platform": "1.0.0.0",
   "application": "28.0.0.0",
