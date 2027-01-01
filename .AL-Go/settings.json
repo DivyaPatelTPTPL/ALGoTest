@@ -2,12 +2,16 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/AL-Go-Actions/v10.1/.Modules/settings.schema.json",
   "country": "in",
   "appFolders": [
-    "Test"
+    "Test",
+    "CopyDocumentFunction"
   ],
   "testFolders": [],
   "bcptTestFolders": [],
   "enableCodeCop": true,
   "enableUICop": true,
   "generateDocumentation": true,
-"docUrl": "https://DivyaPatelTPTPL.github.io/ALGoTest/"
+"docUrl": "https://DivyaPatelTPTPL.github.io/ALGoTest/",
+"installApps": [
+    "src/dependencies/Default Publisher_CopyDocumentFunction_1.0.0.0.app"
+  ]
 }
