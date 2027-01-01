@@ -35,8 +35,5 @@
   "runtime": "17.0",
   "features": [
     "NoImplicitWith"
-  ],
-  "installApps": [
-    "src/dependencies/Default Publisher_CopyDocumentFunction_1.0.0.0.app"
   ]
 }
